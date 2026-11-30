@@ -22,12 +22,12 @@ import { STATUSES } from '../domain/task.js'
  */
 export function useBoard(options = {}) {
   const detectedStorage = options.storage ?? getDefaultStorage()
+  // 探测失败时用内存版兜底读写；但读取仍把 null 交给 loadBoard，才能拿到 'unavailable'
   const storage = detectedStorage ?? createMemoryStorage()
-  const isPersistent = Boolean(detectedStorage)
 
   const initial = options.initialTasks
     ? { tasks: options.initialTasks, status: 'ok' }
-    : loadBoard(storage)
+    : loadBoard(detectedStorage)
 
   const tasks = ref(initial.tasks)
   const filter = ref(createFilter())
@@ -113,7 +113,6 @@ export function useBoard(options = {}) {
     filterActive,
     loadStatus: readonly(loadStatus),
     saveStatus: readonly(saveStatus),
-    isPersistent,
 
     // 命令
     addTask,
